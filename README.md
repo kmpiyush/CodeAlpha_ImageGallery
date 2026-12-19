@@ -1,5 +1,8 @@
 # Image Gallery
 
+- **Live Demo:** https://kmpiyush.github.io/CodeAlpha_ImageGallery/
+- **Repository:** https://github.com/kmpiyush/CodeAlpha_ImageGallery
+
 A clean, responsive photography gallery built with plain HTML, CSS, and vanilla JavaScript. No frameworks, libraries, or build steps are required.
 
 ## Description
