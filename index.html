@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A curated photography collection across nature, cityscapes, wildlife, technology, and personal uploads." />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Image Gallery | Curated Photography</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="assets/favicon/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('gallery-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {
+        // Ignore storage access errors (e.g., restricted privacy modes).
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-text">
+        <h1 class="site-title">Image Gallery</h1>
+        <p class="site-subtitle">A curated collection of photography across nature, cities, wildlife, technology, and your own saved images.</p>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          id="add-images-btn"
+          class="btn btn-primary"
+          aria-label="Add images from device"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Add images</span>
+        </button>
+
+        <button
+          type="button"
+          id="import-folder-btn"
+          class="btn btn-secondary"
+          hidden
+          aria-label="Import images from a folder"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+          <span class="btn-label-desktop">Import from folder</span>
+        </button>
+
+        <input
+          type="file"
+          id="file-input"
+          class="visually-hidden"
+          accept="image/*"
+          multiple
+          aria-hidden="true"
+          tabindex="-1"
+        />
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Switch to dark theme"
+          aria-pressed="false"
+        >
+          <svg class="icon icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+          <svg class="icon icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+          <span class="theme-toggle-label">Dark mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="filter-section" aria-label="Gallery category filters">
+    <div class="container filter-inner">
+      <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter images by category"></div>
+      <div class="filter-meta">
+        <div id="clear-uploads-wrap" class="clear-uploads-wrap" hidden>
+          <button type="button" id="clear-uploads-btn" class="text-danger-btn">
+            Clear all uploads
+          </button>
+          <div id="clear-uploads-confirm" class="inline-confirm-bar" hidden>
+            <span id="clear-uploads-text">Delete all uploads?</span>
+            <button type="button" id="clear-cancel-btn" class="btn-xs btn-xs-secondary">Cancel</button>
+            <button type="button" id="clear-confirm-btn" class="btn-xs btn-xs-danger">Clear all</button>
+          </div>
+        </div>
+        <p id="results-count" class="results-count" aria-live="polite"></p>
+      </div>
+    </div>
+  </nav>
+
+  <main class="site-main">
+    <div class="container">
+      <div id="import-progress" class="import-progress" role="status" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="import-progress-text">Adding images...</span>
+      </div>
+
+      <section aria-label="Photo gallery">
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <button
+    type="button"
+    id="back-to-top"
+    class="back-to-top"
+    aria-label="Back to top"
+    hidden
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  </button>
+
+  <!-- Full-page Drag and Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true" hidden>
+    <div class="drop-overlay-card">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <p class="drop-overlay-title">Drop images to add</p>
+      <p class="drop-overlay-subtitle">JPEG, PNG, WebP, GIF, or AVIF &middot; Up to 15 MB each</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Full-screen Lightbox Dialog -->
+  <div
+    id="lightbox"
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    hidden
+  >
+    <div class="lightbox-backdrop" data-lightbox-close="true"></div>
+
+    <div class="lightbox-dialog">
+      <div class="lightbox-topbar">
+        <span id="lightbox-counter" class="lightbox-counter" aria-live="polite"></span>
+
+        <div class="lightbox-top-actions">
+          <div id="lightbox-delete-confirm" class="lightbox-inline-confirm" hidden>
+            <span>Delete image?</span>
+            <button type="button" id="lightbox-delete-cancel" class="btn-xs btn-xs-lightbox">Cancel</button>
+            <button type="button" id="lightbox-delete-confirm-btn" class="btn-xs btn-xs-danger">Delete</button>
+          </div>
+
+          <button
+            type="button"
+            id="lightbox-delete"
+            class="lightbox-btn lightbox-btn-danger"
+            aria-label="Delete uploaded image"
+            title="Delete"
+            hidden
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="lightbox-download"
+            class="lightbox-btn"
+            aria-label="Download image"
+            title="Download"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="lightbox-close"
+            class="lightbox-btn lightbox-close-btn"
+            aria-label="Close lightbox"
+            title="Close"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-body" id="lightbox-stage">
+        <button
+          type="button"
+          id="lightbox-prev"
+          class="lightbox-btn lightbox-nav-btn lightbox-prev"
+          aria-label="Previous image"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+
+        <figure class="lightbox-figure">
+          <div class="lightbox-image-wrap is-loading" id="lightbox-image-wrap">
+            <img id="lightbox-image" class="lightbox-image" alt="" />
+            <div class="lightbox-fallback" id="lightbox-fallback" hidden>
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Image could not be loaded.</span>
+            </div>
+          </div>
+          <figcaption class="lightbox-caption">
+            <h2 id="lightbox-title" class="lightbox-title"></h2>
+            <span id="lightbox-category" class="lightbox-category"></span>
+          </figcaption>
+        </figure>
+
+        <button
+          type="button"
+          id="lightbox-next"
+          class="lightbox-btn lightbox-nav-btn lightbox-next"
+          aria-label="Next image"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="lightbox-thumbnails" class="lightbox-thumbnails" role="region" aria-label="Image thumbnails"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
